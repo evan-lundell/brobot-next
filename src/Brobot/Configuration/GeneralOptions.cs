@@ -13,6 +13,5 @@ public class GeneralOptions
     
     public string? ReleaseNotesUrl { get; init; }
     
-    [Required]
-    public required string SeqUrl { get; init; }
+    public string? SeqUrl { get; init; }
 }

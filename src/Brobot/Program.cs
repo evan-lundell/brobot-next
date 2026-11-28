@@ -25,12 +25,17 @@ public static class Program
         builder.Services.AddRazorPages();
 
         var generalOptions = builder.Configuration.GetSection(GeneralOptions.SectionName).Get<GeneralOptions>()!;
-        Log.Logger = new LoggerConfiguration()
+        var loggerConfig = new LoggerConfiguration()
             .ReadFrom.Configuration(builder.Configuration)
             .Enrich.FromLogContext()
-            .WriteTo.Console()
-            .WriteTo.Seq(generalOptions.SeqUrl)
-            .CreateLogger();
+            .WriteTo.Console();
+
+        if (!string.IsNullOrWhiteSpace(generalOptions.SeqUrl))
+        {
+            loggerConfig.WriteTo.Seq(generalOptions.SeqUrl);
+        }
+
+        Log.Logger = loggerConfig.CreateLogger();
         
         builder.Services
             .AddEndpointsApiExplorer()
