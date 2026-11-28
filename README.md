@@ -10,17 +10,17 @@ Brobot is a fun Discord bot and companion web app for community engagement, sche
 
 ## Package restore
 
-The solution restores Blazored.Toast from GitHub Packages. If restore fails on a new machine, add your GitHub PAT as a NuGet source credential once:
+The solution restores Blazored.Toast from GitHub Packages. The `github` source is already defined in `nuget.config`; you only need to supply credentials for it. Set them through an environment variable (for example in `~/.bashrc` or `~/.zshrc`) so the token never touches a file in the repo:
 
 ```bash
-dotnet nuget add source https://nuget.pkg.github.com/evan-lundell/index.json \
-  --name github \
-  --username YOUR_GITHUB_USERNAME \
-  --password YOUR_GITHUB_PAT \
-  --store-password-in-clear-text
+export NuGetPackageSourceCredentials_github="Username=YOUR_GITHUB_USERNAME;Password=YOUR_GITHUB_PAT"
 ```
 
-The token needs access to the package feed. If the package is private, make sure the PAT has the appropriate package access scope for your account.
+The suffix after `NuGetPackageSourceCredentials_` must match the source key in `nuget.config` (`github`). Open a new shell (or `source` your profile) before running `dotnet restore`.
+
+The PAT needs the `read:packages` scope.
+
+Don't run `dotnet nuget update source github` locally without `--configfile` pointing outside the repo: it writes the credentials into the repo's `nuget.config`, where they could be committed.
 
 ## Local setup
 

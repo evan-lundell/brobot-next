@@ -419,7 +419,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure UserModel columns to use snake_case
         builder.Entity<ApplicationUserModel>(entity =>
         {
-            entity.ToTable("users");
+            entity.ToTable("users", schema: "brobot");
             
             // IdentityUser properties
             entity.Property(e => e.Id)
@@ -463,7 +463,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityRole columns to use snake_case
         builder.Entity<IdentityRole>(entity =>
         {
-            entity.ToTable("roles");
+            entity.ToTable("roles", schema: "brobot");
             
             entity.Property(e => e.Id)
                 .HasColumnName("id");
@@ -478,7 +478,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityUserRole columns to use snake_case
         builder.Entity<IdentityUserRole<string>>(entity =>
         {
-            entity.ToTable("user_roles");
+            entity.ToTable("user_roles", schema: "brobot");
             
             entity.Property(e => e.UserId)
                 .HasColumnName("user_id");
@@ -489,7 +489,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityUserClaim columns to use snake_case
         builder.Entity<IdentityUserClaim<string>>(entity =>
         {
-            entity.ToTable("user_claims");
+            entity.ToTable("user_claims", schema: "brobot");
             
             entity.Property(e => e.Id)
                 .HasColumnName("id");
@@ -504,7 +504,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityUserLogin columns to use snake_case
         builder.Entity<IdentityUserLogin<string>>(entity =>
         {
-            entity.ToTable("user_logins");
+            entity.ToTable("user_logins", schema: "brobot");
             
             entity.Property(e => e.LoginProvider)
                 .HasColumnName("login_provider");
@@ -519,7 +519,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityUserToken columns to use snake_case
         builder.Entity<IdentityUserToken<string>>(entity =>
         {
-            entity.ToTable("user_tokens");
+            entity.ToTable("user_tokens", schema: "brobot");
             
             entity.Property(e => e.UserId)
                 .HasColumnName("user_id");
@@ -534,7 +534,7 @@ public class BrobotDbContext(DbContextOptions<BrobotDbContext> options) : Identi
         // Configure IdentityRoleClaim columns to use snake_case
         builder.Entity<IdentityRoleClaim<string>>(entity =>
         {
-            entity.ToTable("role_claims");
+            entity.ToTable("role_claims", schema: "brobot");
             
             entity.Property(e => e.Id)
                 .HasColumnName("id");
