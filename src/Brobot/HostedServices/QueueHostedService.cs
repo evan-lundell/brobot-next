@@ -8,9 +8,9 @@ public class QueuedHostedService(IBackgroundTaskQueue taskQueue, ILogger<QueuedH
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var workItem = await taskQueue.DequeueAsync(stoppingToken);
             try
             {
+                var workItem = await taskQueue.DequeueAsync(stoppingToken);
                 await workItem(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

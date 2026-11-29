@@ -68,16 +68,20 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-    
-    public static IServiceCollection AddDiscord(this IServiceCollection services, IConfiguration config)
+
+    public static IServiceCollection AddDiscordClient(this IServiceCollection services)
     {
         services.AddSingleton<IDiscordClient>(new DiscordSocketClient(new DiscordSocketConfig
         {
             GatewayIntents = GatewayIntents.All,
             MessageCacheSize = 100
         }));
-
         services.AddHttpClient<DiscordOauthService>();
+        return services;
+    }
+
+    public static IServiceCollection AddDiscordBot(this IServiceCollection services)
+    {
         services.AddHostedService<DiscordBotHostedService>();
         return services;
     }

@@ -1,7 +1,10 @@
 ﻿@page "/"
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
 @inject JwtAuthenticationStateProvider JwtAuthenticationStateProvider
 @inject ApiService ApiService
 @inject NavigationManager NavigationManager
+@inject IWebAssemblyHostEnvironment hostEnvironment;
+@inject JwtAuthenticationStateProvider jwtAuthenticationStateProvider;
 
 <PageTitle>Brobot</PageTitle>
 
@@ -48,7 +51,12 @@
                 }
                 Login with Discord
             </button>
-            
+
+            @if (hostEnvironment.IsDevelopment())
+            {
+                <button type="button" class="btn btn-primary" @onclick="DevLogin" disabled="@_loading">Dev Login</button>
+            }
+
             @if (!string.IsNullOrEmpty(_errorMessage))
             {
                 <p style="color: #dc3545; margin-top: 1rem;">@_errorMessage</p>
@@ -62,7 +70,7 @@
     private ChannelResponse[]? _channels;
     private bool _loading;
     private string _errorMessage = "";
-    
+
     protected override async Task OnInitializedAsync()
     {
         if (JwtAuthenticationStateProvider.IsLoggedIn)
@@ -70,7 +78,7 @@
             _channels = await ApiService.GetChannels();
         }
     }
-    
+
     private async Task LoginWithDiscord()
     {
         try
@@ -84,6 +92,38 @@
         {
             _errorMessage = "Unable to initiate Discord login. Please try again.";
             Console.WriteLine(ex.Message);
+            _loading = false;
+        }
+    }
+
+    private async Task DevLogin()
+    {
+        try
+        {
+            _loading = true;
+            _errorMessage = "";
+
+            // TODO: Get this from a setting or something
+            ulong discordUserId = 144477184017301505;
+            DevLoginRequest request = new ()
+            {
+                DiscordUserId = discordUserId
+            };
+            var response = await ApiService.DevLogin(request);
+            if (response == null || string.IsNullOrWhiteSpace(response.Token))
+            {
+                _errorMessage = "Response or token is null";
+                return;
+            }
+            jwtAuthenticationStateProvider.Login(response.Token);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = "Unable to login to dev account";
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
             _loading = false;
         }
     }

@@ -1,7 +1,11 @@
 using Brobot.Configuration;
 using Brobot.HostedServices;
 using Brobot.Middleware;
+using Brobot.Services;
+using Brobot.Shared.Requests;
+using Brobot.Shared.Responses;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Serilog;
 
@@ -59,6 +63,7 @@ public static class Program
             .AddUserManagement(builder.Configuration)
             .AddBrobotServices(builder.Configuration)
             .AddHostedService<MigrationsHostedService>()
+            .AddDiscordClient()
             .AddSerilog();
 
         if (!args.Contains("--no-jobs"))
@@ -68,7 +73,7 @@ public static class Program
 
         if (!args.Contains("--no-bot"))
         {
-            builder.Services.AddDiscord(builder.Configuration);
+            builder.Services.AddDiscordBot();
         }
     }
 
@@ -105,6 +110,39 @@ public static class Program
         app.UseMiddleware<DiscordUserMiddleware>();
         app.MapRazorPages();
         app.MapControllers();
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapPost("/auth/dev-login", async (
+                DevLoginRequest request,
+                IAuthService authService,
+                IJwtService jwtService,
+                HttpContext http,
+                IOptions<GeneralOptions> generalOptions,
+                CancellationToken ct) =>
+            {
+                if (!generalOptions.Value.EnableDevLogin)
+                {
+                    return Results.Unauthorized();
+                }
+                var result = await authService.GetOrCreateApplicationUserAsync(request.DiscordUserId, ct);
+                if (!result.Succeeded)
+                {
+                    return Results.Ok(new LoginResponse { Succeeded = false, Errors = [result.ErrorMessage!] });
+                }
+
+                var token = jwtService.CreateJwt(result.User!, result.DiscordUser!, result.Roles!);
+                http.Response.Cookies.Append("refreshCookie", result.User!.SecurityStamp!, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddDays(7)
+                });
+                return Results.Ok(new LoginResponse { Succeeded = true, Token = token });
+            });
+        }
+
         app.MapFallbackToFile("index.html");
     }
 }

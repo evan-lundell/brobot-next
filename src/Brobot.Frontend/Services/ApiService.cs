@@ -31,6 +31,13 @@ public class ApiService(HttpClient client)
         return loginResponse;
     }
 
+    public async Task<LoginResponse?> DevLogin(DevLoginRequest request)
+    {
+        var response = await client.PostAsJsonAsync("auth/dev-login", request);
+        var loginResponse = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        return loginResponse;
+    }
+
     public async Task Logout()
         => await client.PostAsync("auth/logout", null);
 
